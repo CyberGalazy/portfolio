@@ -1,0 +1,322 @@
+/* ============================================================================
+ * style.css — Black / glass terminal UI
+ * One cohesive near-black palette on :root. Classy and flat — no neon glow.
+ * Depth comes from layered shadows, a vignette, a 3D particle field (canvas)
+ * and a subtle mouse-tracked tilt on the window (see js/background.js).
+ * ========================================================================== */
+
+/* ---- Palette ------------------------------------------------------------- */
+
+:root {
+  --bg:       #08090c;  /* near-black, faintly cool */
+  --fg:       #d6d8de;  /* soft off-white body text */
+  --accent:   #f2f3f6;  /* crisp near-white — headers, prompt, idle cursor */
+  --muted:    #6a6e79;  /* muted grey — secondary text, timestamps */
+  --link:     #9fb2cd;  /* restrained cool slate — the one touch of color */
+  --error:    #cf9b9b;  /* desaturated, non-alarming */
+  --chip-bg:  rgba(255, 255, 255, 0.035);
+  --glass-bg: rgba(15, 16, 20, 0.62);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --glow:     none;     /* glow removed everywhere — flat, classy */
+}
+
+/* ---- Reset / base ------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden; /* page never scrolls; the terminal body scrolls instead */
+}
+
+body {
+  font-family: "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", monospace;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--fg);
+}
+
+/* ---- Desktop: near-black void + vignette + 3D perspective --------------- */
+
+#desktop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 3vw, 40px);
+  background: radial-gradient(120% 120% at 50% 30%, #0d0f14 0%, #06070a 60%, #030305 100%);
+  perspective: 1200px; /* gives the #tilt wrapper real 3D depth */
+}
+
+/* 3D particle field, painted behind the glass so backdrop-filter blurs it. */
+#bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none; /* never eat clicks or text selection */
+}
+
+/* ---- Tilt wrapper -------------------------------------------------------- */
+/* Carries the 3D transform — NOT the backdrop-filter. Keeping the tilt and the
+ * blur on separate elements is what stops the glass blur from breaking. */
+#tilt {
+  position: relative;
+  z-index: 1;
+  width: min(920px, 94vw);
+  height: min(82vh, 760px);
+  transform-style: preserve-3d;
+}
+
+/* ---- Glass terminal window ---------------------------------------------- */
+
+#window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 40px 90px -25px rgba(0, 0, 0, 0.75),
+    0 16px 40px -20px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+/* ---- Title bar ---------------------------------------------------------- */
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.02);
+  flex-shrink: 0;
+}
+
+.lights {
+  display: flex;
+  gap: 7px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot.red    { background: #ff5f57; }
+.dot.yellow { background: #febc2e; }
+.dot.green  { background: #28c840; }
+
+.title {
+  flex: 1;
+  text-align: center;
+  font-size: 0.85em;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1em;
+  padding: 2px 4px;
+  border-radius: 6px;
+  line-height: 1;
+  color: var(--fg);
+}
+.icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* ---- Scrollable terminal body ------------------------------------------- */
+
+#scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 8px;
+}
+
+#scroll::-webkit-scrollbar { width: 9px; }
+#scroll::-webkit-scrollbar-track { background: transparent; }
+#scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+}
+#scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.14) transparent; }
+
+/* ---- Output lines ------------------------------------------------------- */
+
+.line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: lineIn 0.28s ease both;
+}
+
+.output-block {
+  margin-bottom: 10px;
+}
+
+@keyframes lineIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Prompt / input line ------------------------------------------------ */
+
+#input-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.prompt,
+#prompt-label {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+#cmd-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: inherit;
+  flex: 1;
+  caret-color: var(--accent);
+  padding: 0;
+}
+
+/* Idle block cursor shown only when the input is empty */
+#cursor {
+  width: 9px;
+  height: 1.05em;
+  background: var(--accent);
+  display: inline-block;
+  margin-left: -4px;
+  align-self: center;
+  animation: blink 1.05s steps(1) infinite;
+  border-radius: 1px;
+}
+#cursor.hidden { display: none; }
+
+@keyframes blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* ---- Inline content styles --------------------------------------------- */
+
+.accent { color: var(--accent); }
+.muted  { color: var(--muted); }
+.error  { color: var(--error); }
+.cmd-echo { color: var(--fg); }
+.mono { font-variant-numeric: tabular-nums; }
+
+a {
+  color: var(--link);
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+a:hover { opacity: 0.8; }
+
+.chip {
+  display: inline-block;
+  background: var(--chip-bg);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 1px 9px;
+  margin: 2px 2px;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+/* ---- Clickable command hints -------------------------------------------- */
+
+#hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.hint-chip {
+  background: var(--chip-bg);
+  border: 1px solid var(--hairline);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-family: inherit;
+  font-size: 0.82em;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.hint-chip:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* ---- Status bar --------------------------------------------------------- */
+
+#statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 16px;
+  font-size: 0.74em;
+  color: var(--muted);
+  border-top: 1px solid var(--hairline);
+  background: rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+}
+.status-center { text-align: center; }
+.status-dot { color: #4ec98a; } /* subtle "online" green */
+
+/* ---- Responsive --------------------------------------------------------- */
+
+@media (max-width: 600px) {
+  body { font-size: 13px; }
+  #desktop { padding: 0; }
+  #tilt {
+    width: 100vw;
+    height: 100vh;
+  }
+  #window {
+    border-radius: 0;
+    border: none;
+  }
+  .status-center { display: none; }
+  .title { display: none; }
+}
+
+/* ---- Reduced motion ----------------------------------------------------- */
+/* The canvas field and the tilt are also gated off in js/background.js. */
+
+@media (prefers-reduced-motion: reduce) {
+  .line { animation: none; }
+  #cursor { animation: none; opacity: 1; }
+  * { transition: none !important; }
+}

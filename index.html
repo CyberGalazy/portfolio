@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gauransh Kumar — Data Science & ML Engineer</title>
+    <meta name="description" content="Gauransh Kumar — Data Science & ML Engineer. ML pipelines, alpha signals, NLP, and LLMs built from scratch. Type a command to explore." />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Near-black backdrop -->
+    <div id="desktop">
+      <!-- 3D particle depth field (behind the glass) -->
+      <canvas id="bg" aria-hidden="true"></canvas>
+      <!-- Tilt wrapper carries the 3D transform; the window keeps the blur -->
+      <div id="tilt">
+        <!-- Frosted-glass terminal window -->
+        <section id="window" aria-label="Terminal portfolio">
+        <!-- Title bar -->
+        <header class="titlebar">
+          <div class="lights" aria-hidden="true">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="title" id="window-title">visitor@portfolio</div>
+          <div class="controls">
+            <button id="sound-toggle" class="icon-btn" title="Toggle sound" aria-pressed="false">
+              🔇
+            </button>
+          </div>
+        </header>
+
+        <!-- Scrollable terminal body -->
+        <div id="scroll">
+          <main id="terminal">
+            <div id="output"></div>
+            <div id="input-line">
+              <span id="prompt-label" class="prompt"></span>
+              <input
+                id="cmd-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                aria-label="Terminal command input"
+              />
+              <span id="cursor" aria-hidden="true"></span>
+            </div>
+          </main>
+        </div>
+
+        <!-- Clickable command hints -->
+        <nav id="hints" aria-label="Quick commands"></nav>
+
+        <!-- Status bar -->
+        <footer id="statusbar">
+          <span class="status-left">
+            <span class="status-dot" aria-hidden="true">●</span>
+            <span class="accent">ready</span>
+          </span>
+          <span class="status-center muted">type <span class="accent">help</span> to begin</span>
+          <span class="status-right">
+            <span id="clock" class="mono">--:--:--</span>
+          </span>
+        </footer>
+        </section>
+      </div>
+    </div>
+
+    <!-- Load order matters: data -> commands -> engine -> background -->
+    <script src="js/data.js"></script>
+    <script src="js/commands.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/background.js"></script>
+  </body>
+</html>
